@@ -3,6 +3,10 @@ const { app, BrowserWindow, ipcMain, globalShortcut, Tray, Menu, nativeImage, sa
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const core = require('./core'), ai = require('./ai'), forum = require('./forum');
 
+// До версии 1.1.1 программа называлась иначе: если старая папка с ключом и законами есть, остаёмся в ней
+const oldData = path.join(app.getPath('appData'), 'Zakonnik');
+if (!app.commandLine.hasSwitch('user-data-dir') && fs.existsSync(path.join(oldData, 'settings.json'))) app.setPath('userData', oldData);
+
 if (!app.requestSingleInstanceLock()) app.quit();
 
 const file = n => path.join(app.getPath('userData'), n);
@@ -197,7 +201,7 @@ app.whenReady().then(() => {
   if (settings.hotkey) { settings.keys = { ...settings.keys, show: settings.hotkey }; delete settings.hotkey; } // из версии 1.0
   loadServer();
   const icon = nativeImage.createFromPath(path.join(__dirname, '../ui/icon.png'));
-  win = new BrowserWindow({ show: false, width: 1080, height: 720, minWidth: 780, minHeight: 520, frame: false, backgroundColor: '#1a1c20', icon, title: 'Законник',
+  win = new BrowserWindow({ show: false, width: 1080, height: 720, minWidth: 780, minHeight: 520, frame: false, backgroundColor: '#1a1c20', icon, title: 'GOS HELPER',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false } });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', e => e.preventDefault());
@@ -212,7 +216,7 @@ app.whenReady().then(() => {
   reveal();
   win.loadFile(path.join(__dirname, '../ui/index.html'));
   tray = new Tray(icon.resize({ width: 16, height: 16 }));
-  tray.setToolTip('Законник');
+  tray.setToolTip('GOS HELPER');
   tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Открыть', click: () => reveal() }, { label: 'Выйти', click: () => app.quit() }]));
   tray.on('click', () => reveal());
 });
