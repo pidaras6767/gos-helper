@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+<title>Законник</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <strong class="brand"><span aria-hidden="true">§</span>Законник</strong>
+  <label class="search">
+    <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input id="q" type="search" placeholder="Номер статьи или слово" aria-label="Поиск по всем законам" spellcheck="false">
+    <kbd>Ctrl K</kbd>
+  </label>
+  <span class="hint"><b id="hk"></b> показать или спрятать</span>
+  <button id="stealth" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.600"/><path class="slash" d="M4.500 4.500l15 15"/></svg><span></span></button>
+  <button class="win" id="hide" aria-label="Спрятать окно"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+  <button class="win" id="max" aria-label="Развернуть окно"><svg viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1.2"/></svg></button>
+  <button class="win close" id="quit" aria-label="Закрыть программу"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7m0-7l-7 7"/></svg></button>
+</header>
+
+<div class="shell">
+  <nav class="side" role="tablist" aria-label="Разделы" aria-orientation="vertical">
+    <button role="tab" data-tab="laws"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.500 4 4.800v13.400c3-.3 6 .2 8 1.800 2-1.600 5-2.100 8-1.800V4.800c-3-.3-6 .2-8 1.700zM12 6.500V20"/></svg>Законы</button>
+    <button role="tab" data-tab="ai"><svg class="ico" viewBox="0 0 24 24"><path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 17h-7l-4.500 3.500V17H5a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 5 5zM8 9.500h8M8 12.700h5"/></svg>ИИ помощник</button>
+    <button role="tab" data-tab="case"><svg class="ico" viewBox="0 0 24 24"><path d="M8 4.500h8M6 6.500h12a1.500 1.500 0 0 1 1.500 1.500v10.500A1.500 1.500 0 0 1 18 20H6a1.500 1.500 0 0 1-1.500-1.500V8A1.500 1.500 0 0 1 6 6.500zM8.500 11.500h7M8.500 15h4.500"/></svg>Дело<span id="casecount"></span></button>
+    <button role="tab" data-tab="phrases"><svg class="ico" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h8"/></svg>Фразы</button>
+    <button role="tab" data-tab="base"><svg class="ico" viewBox="0 0 24 24"><path d="M12 4v10.500M7.500 10.500L12 15l4.500-4.500M4.500 19.500h15"/></svg>База</button>
+    <div class="server">Сервер<button id="server"></button></div>
+    <div id="doclist" role="group" aria-label="Кодексы и законы"></div>
+    <button role="tab" data-tab="settings" class="last"><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h9M18.500 8H20M4 16h1.500M11 16h9"/><circle cx="15.700" cy="8" r="2.500"/><circle cx="8.200" cy="16" r="2.500"/></svg>Настройки</button>
+  </nav>
+
+  <main>
+    <section id="laws" class="tab">
+      <div id="list" tabindex="-1">
+        <div class="head"><h1 id="lawtitle">Законы</h1><span id="count" aria-live="polite"></span></div>
+        <div id="cards"></div>
+      </div>
+    </section>
+
+    <section id="ai" class="tab" hidden>
+      <div id="chat"></div>
+      <form id="askform" autocomplete="off">
+        <textarea id="ask" rows="1" placeholder="Что значит статья 12.8?" aria-label="Вопрос помощнику"></textarea>
+        <button type="button" id="mic" aria-label="Спросить голосом"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3.500" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg></button>
+        <button class="primary" id="sendbtn">Спросить</button>
+      </form>
+    </section>
+
+    <section id="case" class="tab page" hidden>
+      <h1>Дело</h1>
+      <div class="block" id="casebox">
+        <input id="casename" placeholder="Имя обвиняемого" aria-label="Имя обвиняемого" autocomplete="off">
+        <p class="quote" id="caseshort"></p>
+        <div class="row">
+          <button class="primary" id="copyshort">Копировать фразу</button>
+          <button id="copyfull">Копировать с текстом статей</button>
+          <button id="clearcase">Очистить</button>
+        </div>
+      </div>
+      <div id="caseitems"></div>
+    </section>
+
+    <section id="phrases" class="tab page" hidden>
+      <h1>Фразы</h1>
+      <form class="block" id="phform" autocomplete="off">
+        <input id="phtitle" placeholder="Название" aria-label="Название фразы">
+        <textarea id="phtext" rows="2" placeholder="Текст для чата, можно с /me и /do" aria-label="Текст фразы"></textarea>
+        <div class="row"><button class="primary" id="phsave">Добавить</button><button type="button" id="phcancel" hidden>Отмена</button></div>
+      </form>
+      <div id="phraselist"></div>
+    </section>
+
+    <section id="base" class="tab page" hidden>
+      <h1>База</h1>
+      <div class="block">
+        <h2>Встроенные законы</h2>
+        <p id="builtin"></p>
+      </div>
+      <div class="block">
+        <h2>Законы с форума</h2>
+        <p>Форум откроется в отдельном окне. Войди в свой аккаунт, найди раздел с законами своего сервера и нажми «Показать темы раздела». Если закон изменился, добавь его тему ещё раз: свежий текст заменит старый.</p>
+        <form id="forumform" class="row" autocomplete="off">
+          <input id="furl" value="https://forum.gta5rp.com/" placeholder="https://" aria-label="Ссылка на форум" spellcheck="false">
+          <button class="primary">Открыть форум</button>
+        </form>
+        <div id="fctl" hidden>
+          <p>Открыто: <b id="ftitle"></b></p>
+          <div class="row">
+            <button id="fpage">Добавить эту тему</button>
+            <button id="fthreads">Показать темы раздела</button>
+          </div>
+        </div>
+        <div id="threads" hidden></div>
+      </div>
+      <div class="block">
+        <h2>Добавить вручную</h2>
+        <form id="pasteform" autocomplete="off">
+          <input id="ptitle" placeholder="Название, например: Уголовный кодекс" aria-label="Название закона">
+          <textarea id="ptext" rows="5" placeholder="Вставь сюда весь текст закона" aria-label="Текст закона"></textarea>
+          <div class="row"><button class="primary">Добавить закон</button><button type="button" id="files">Выбрать файлы .txt</button></div>
+        </form>
+      </div>
+      <div class="block">
+        <h2>Добавлено тобой</h2>
+        <div id="docs"></div>
+      </div>
+    </section>
+
+    <section id="settings" class="tab page" hidden>
+      <h1>Настройки</h1>
+      <div class="block">
+        <h2>ИИ помощник</h2>
+        <div class="set">
+          <div><b>Ключ OpenRouter</b><p>Создаётся на <a href="#" id="orlink">openrouter.ai/keys</a>. Хранится на этом ПК в зашифрованном виде.</p></div>
+          <button type="button" id="delkey">Удалить ключ</button>
+        </div>
+        <form id="keyform" class="row">
+          <input id="key" type="password" aria-label="Ключ OpenRouter" autocomplete="off">
+          <button class="primary">Сохранить</button>
+        </form>
+        <hr>
+        <div class="set">
+          <div><b>Модель</b><p id="curmodel"></p></div>
+          <label class="check">Только бесплатные <input type="checkbox" class="switch" id="free"></label>
+        </div>
+        <input id="mq" type="search" placeholder="Найти модель" aria-label="Найти модель" spellcheck="false">
+        <div id="models"></div>
+      </div>
+      <div class="block">
+        <h2>Демонстрация экрана</h2>
+        <label class="set">
+          <span><b>Скрыть окно с демонстрации</b><span class="desc">Ты видишь программу, а зрители в Discord, OBS и на скриншотах нет. С панели задач она тоже пропадёт, останется значок у часов.</span></span>
+          <input type="checkbox" class="switch" id="stealthset">
+        </label>
+        <hr>
+        <div class="set"><div><b>Клавиша скрытия</b><p>Включает и выключает скрытие, даже когда ты в игре.</p></div><button data-key="stealth"></button></div>
+      </div>
+      <div class="block">
+        <h2>Голосовой ввод</h2>
+        <div class="set"><div><b>Клавиша голоса</b><p>Открывает помощника и сразу слушает. Замолчишь, и вопрос отправится сам. Речь распознаётся на этом ПК.</p></div><button data-key="voice"></button></div>
+      </div>
+      <div class="block">
+        <h2>Окно во время игры</h2>
+        <div class="set">
+          <div><b>Горячая клавиша</b><p>Показывает и прячет программу. Чтобы окно было видно поверх игры, включи в GTA режим «В окне без рамки».</p></div>
+          <button data-key="show"></button>
+        </div>
+        <hr>
+        <label class="set">
+          <span><b>Поверх других окон</b><span class="desc">Окно не уходит под игру, когда ты в неё кликаешь.</span></span>
+          <input type="checkbox" class="switch" id="ontop">
+        </label>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+<script src="extra.js"></script>
+</body>
+</html>

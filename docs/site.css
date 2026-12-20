@@ -1,0 +1,51 @@
+@font-face { font-family: "Unbounded"; font-weight: 200 900; font-display: swap; src: url(fonts/unbounded-cyrillic-wght-normal.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Unbounded"; font-weight: 200 900; font-display: swap; src: url(fonts/unbounded-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: "Onest"; font-weight: 100 900; font-display: swap; src: url(fonts/onest-cyrillic-wght-normal.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; font-weight: 100 900; font-display: swap; src: url(fonts/onest-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+:root { --canvas: #1a1c20; --raised: #2a2d33; --ink: #f5f6f7; --text: #d9dce0; --muted: #9aa1aa; --signal: #ff5500; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--canvas); color: var(--text); font: 17px/1.6 "Onest", "Segoe UI", sans-serif; }
+h1, h2, .brand, kbd { font-family: "Unbounded", "Segoe UI", sans-serif; color: var(--ink); text-wrap: balance; }
+a { color: var(--ink); text-underline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; border-radius: 6px; }
+header, main, footer { width: min(1120px, 100% - 40px); margin-inline: auto; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; }
+.brand { font-weight: 700; font-size: 17px; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+.brand span { color: var(--signal); font-size: 24px; }
+
+.hero { padding-top: 56px; }
+h1 { font-size: clamp(32px, 6.4vw, 72px); font-weight: 600; line-height: 1.08; letter-spacing: -.03em; max-width: 15ch; }
+.lead { max-width: 56ch; margin-top: 24px; font-size: 19px; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin: 32px 0 52px; color: var(--muted); font-size: 15px; }
+.button { background: var(--signal); color: #16100c; font-weight: 700; font-size: 17px; text-decoration: none; padding: 16px 30px; border-radius: 30px; transition: background .15s; }
+.button:hover { background: #ff7129; }
+.button:focus-visible { border-radius: 30px; }
+.shot { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 0 0 1px #3a3e45, 0 30px 70px #0008; }
+
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 72px 0 110px; }
+.keys div { background: var(--raised); border-radius: 22px; padding: 24px; }
+kbd { display: inline-block; font-size: 20px; font-weight: 600; color: var(--signal); background: var(--canvas); border-radius: 14px; padding: 10px 16px; }
+.keys p { margin-top: 14px; }
+
+.pair { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; margin-bottom: 110px; }
+.pair > div { display: grid; gap: 16px; }
+.flip > div { order: 2; }
+.flip { grid-template-columns: 7fr 5fr; }
+h2 { font-size: clamp(23px, 2.7vw, 31px); font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
+
+.start { max-width: 760px; margin-bottom: 72px; }
+.start ol { margin-top: 22px; padding-left: 26px; display: grid; gap: 14px; }
+.start li::marker { color: var(--signal); font-weight: 700; }
+.start b { color: var(--ink); }
+.start p { margin-top: 16px; }
+footer { border-top: 1px solid var(--raised); padding: 26px 0 40px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 820px) {
+  .keys, .pair, .flip { grid-template-columns: 1fr; }
+  .flip > div { order: 0; }
+  .pair { gap: 28px; margin-bottom: 76px; }
+  .keys { margin: 48px 0 76px; }
+  .hero { padding-top: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

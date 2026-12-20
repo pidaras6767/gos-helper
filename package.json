@@ -1,0 +1,22 @@
+{
+  "name": "zakonnik",
+  "productName": "Zakonnik",
+  "version": "1.1.0",
+  "description": "Справочник законодательства GTA 5 RP с ИИ помощником",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/core.test.js",
+    "build": "node build.mjs",
+    "build:public": "node build.mjs --public",
+    "model": "node scripts/model.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2"
+  }
+}
